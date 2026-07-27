@@ -318,6 +318,9 @@ const POSITIONS = [
   { ticker: 'WMT',  shares: 20,  tradePrice: 91.61  },
   { ticker: 'GLD',  shares: 100, tradePrice: 301.00 },
   { ticker: 'SLV',  shares: 300, tradePrice: 36.20  },
+  { ticker: 'BABA', shares: 172, tradePrice: 112.45 },
+  { ticker: 'MSTR', shares: 30,  tradePrice: 220.05 },
+  { ticker: 'TEM',  shares: 100, tradePrice: 60.99  },
 ];
 
 // =====================================================================
@@ -326,14 +329,17 @@ const POSITIONS = [
 const SECTORS = {
   AAPL: 'Tech / Hardware',
   AMZN: 'Tech / E-commerce',
+  BABA: 'China Tech',
   CAT:  'Industrial',
   CRCL: 'Fintech / Crypto',
   INTC: 'Tech / Semis',
   JPM:  'Financials',
+  MSTR: 'Fintech / Crypto',
   NVDA: 'Tech / Semis',
   OKLO: 'Energy / Nuclear',
   PLTR: 'Tech / Software',
   QBTS: 'Tech / Quantum',
+  TEM:  'Healthcare / AI',
   TSLA: 'Auto / Tech',
   WMT:  'Consumer Staples',
   GLD:  'Commodities',
@@ -345,6 +351,8 @@ const SECTOR_COLORS = {
   'Tech / Semis':      '#76e0c2',
   'Tech / Software':   '#a47cff',
   'Tech / Quantum':    '#d96fc8',
+  'China Tech':        '#e63946',
+  'Healthcare / AI':   '#48cae4',
   'Industrial':        '#d9a441',
   'Fintech / Crypto':  '#f06d63',
   'Financials':        '#5fc88d',
