@@ -1,0 +1,27 @@
+name: Save daily closing value
+on:
+  schedule:
+    - cron: '17 21,23 * * 1-5'   # after the US close, with a second try two hours later
+  workflow_dispatch:
+  push:
+    paths: ['scripts/record.mjs']
+permissions:
+  contents: write
+concurrency: daily-value
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/record.mjs
+      - run: |
+          git add data
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Save daily closing value'
+          git pull --rebase
+          git push
