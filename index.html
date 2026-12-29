@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="googlebot" content="noindex,nofollow">
-<title>Luis Portfolio — Live</title>
+<title>Luis &amp; Andrew Portfolios — Live</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -195,6 +195,8 @@
     table { font-size: 12px; }
     th, td { padding: 8px 8px; }
   }
+  .portfolio + .portfolio { margin-top: 44px; padding-top: 28px; border-top: 2px solid var(--border); }
+  .portfolio-name { margin: 0 0 12px; font-size: 19px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -202,7 +204,7 @@
 
 <header>
   <div>
-    <h1>Luis — Portfolio (Live)</h1>
+    <h1>Luis &amp; Andrew — Portfolios (Live)</h1>
     <div class="sub">Auto-updates from Finnhub. Keep this tab open for live ticks.</div>
   </div>
 </header>
@@ -218,44 +220,50 @@
   <button id="settings-btn">⚙ Settings</button>
 </div>
 
+<div id="portfolios"></div>
+
+<template id="portfolio-template">
+<section class="portfolio">
+<h2 class="portfolio-name" data-el="name"></h2>
+
 <div class="summary">
   <div class="stat">
     <div class="label">Portfolio value</div>
-    <div class="value" id="total-value">—</div>
+    <div class="value" data-el="total-value">—</div>
   </div>
   <div class="stat">
     <div class="label">Total cost</div>
-    <div class="value muted" id="total-cost">—</div>
+    <div class="value muted" data-el="total-cost">—</div>
   </div>
   <div class="stat">
     <div class="label">Unrealized P/L</div>
-    <div class="value" id="total-pl">—</div>
+    <div class="value" data-el="total-pl">—</div>
   </div>
   <div class="stat">
     <div class="label">P/L %</div>
-    <div class="value" id="total-pl-pct">—</div>
+    <div class="value" data-el="total-pl-pct">—</div>
   </div>
 </div>
 
 <div class="charts-grid">
   <div class="chart-card">
     <h2>Allocation by ticker</h2>
-    <svg id="donut-chart" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="legend" id="donut-legend"></div>
+    <svg data-el="donut-chart" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend" data-el="donut-legend"></div>
   </div>
   <div class="chart-card">
     <h2>Unrealized P/L by position</h2>
-    <div id="pl-bars" style="margin-top: 4px;"></div>
+    <div data-el="pl-bars" style="margin-top: 4px;"></div>
   </div>
 </div>
 
 <div class="sector-card">
   <h2>By sector / theme</h2>
-  <div class="sector-bar" id="sector-bar"></div>
-  <div class="sector-legend" id="sector-legend"></div>
+  <div class="sector-bar" data-el="sector-bar"></div>
+  <div class="sector-legend" data-el="sector-legend"></div>
 </div>
 
-<table id="holdings">
+<table data-el="holdings">
   <thead>
     <tr>
       <th data-sort="ticker">Ticker</th>
@@ -268,8 +276,10 @@
       <th data-sort="plPct" class="num">P/L %</th>
     </tr>
   </thead>
-  <tbody id="rows"></tbody>
+  <tbody data-el="rows"></tbody>
 </table>
+</section>
+</template>
 
 </div>
 
@@ -289,26 +299,42 @@
 
 <script>
 // =====================================================================
-// PORTFOLIO DATA — edit this array if positions change
+// PORTFOLIO DATA — edit the positions under each name
 // =====================================================================
-const POSITIONS = [
-  { ticker: 'AAPL', shares: 140, tradePrice: 197.32 },
-  { ticker: 'AMZN', shares: 150, tradePrice: 203.00 },
-  { ticker: 'CAT',  shares: 35,  tradePrice: 283.44 },
-  { ticker: 'CRCL', shares: 140, tradePrice: 193.36 },
-  { ticker: 'INTC', shares: 260, tradePrice: 22.99  },
-  { ticker: 'JPM',  shares: 50,  tradePrice: 297.31 },
-  { ticker: 'NVDA', shares: 197, tradePrice: 124.42 },
-  { ticker: 'OKLO', shares: 300, tradePrice: 74.71  },
-  { ticker: 'PLTR', shares: 75,  tradePrice: 96.32  },
-  { ticker: 'QBTS', shares: 700, tradePrice: 8.70   },
-  { ticker: 'TSLA', shares: 35,  tradePrice: 286.86 },
-  { ticker: 'WMT',  shares: 20,  tradePrice: 91.61  },
-  { ticker: 'GLD',  shares: 100, tradePrice: 301.00 },
-  { ticker: 'SLV',  shares: 300, tradePrice: 36.20  },
-  { ticker: 'BABA', shares: 172, tradePrice: 112.45 },
-  { ticker: 'MSTR', shares: 30,  tradePrice: 220.05 },
-  { ticker: 'TEM',  shares: 100, tradePrice: 60.99  },
+const PORTFOLIOS = [
+  {
+    name: 'Luis',
+    positions: [
+      { ticker: 'AAPL', shares: 140, tradePrice: 197.32 },
+      { ticker: 'AMZN', shares: 150, tradePrice: 203.00 },
+      { ticker: 'CAT',  shares: 35,  tradePrice: 283.44 },
+      { ticker: 'SNDK', shares: 200, tradePrice: 86.51  },
+      { ticker: 'INTC', shares: 260, tradePrice: 22.99  },
+      { ticker: 'JPM',  shares: 50,  tradePrice: 297.31 },
+      { ticker: 'NVDA', shares: 197, tradePrice: 124.42 },
+      { ticker: 'MU',   shares: 40,  tradePrice: 712.35 },
+      { ticker: 'PLTR', shares: 75,  tradePrice: 96.32  },
+      { ticker: 'QBTS', shares: 700, tradePrice: 8.70   },
+      { ticker: 'TSLA', shares: 35,  tradePrice: 286.86 },
+      { ticker: 'WMT',  shares: 20,  tradePrice: 91.61  },
+      { ticker: 'GLD',  shares: 100, tradePrice: 301.00 },
+      { ticker: 'SLV',  shares: 300, tradePrice: 36.20  },
+      { ticker: 'BABA', shares: 172, tradePrice: 112.45 },
+      { ticker: 'MSTR', shares: 30,  tradePrice: 220.05 },
+      { ticker: 'TEM',  shares: 100, tradePrice: 60.99  },
+    ],
+  },
+  {
+    name: 'Andrew',
+    positions: [
+      { ticker: 'AMZN', shares: 70,  tradePrice: 195.00 },
+      { ticker: 'BABA', shares: 172, tradePrice: 112.45 },
+      { ticker: 'CRCL', shares: 40,  tradePrice: 193.43 },
+      { ticker: 'MSTR', shares: 30,  tradePrice: 220.05 },
+      { ticker: 'TEM',  shares: 100, tradePrice: 60.99  },
+      { ticker: 'TSLA', shares: 10,  tradePrice: 286.07 },
+    ],
+  },
 ];
 
 // =====================================================================
@@ -324,7 +350,9 @@ const SECTORS = {
   JPM:  'Financials',
   MSTR: 'Fintech / Crypto',
   NVDA: 'Tech / Semis',
-  OKLO: 'Energy / Nuclear',
+  MU:   'Tech / Semis',
+  CRCL: 'Fintech / Crypto',
+  SNDK: 'Tech / Semis',
   PLTR: 'Tech / Software',
   QBTS: 'Tech / Quantum',
   TEM:  'Healthcare / AI',
@@ -353,10 +381,17 @@ const SECTOR_COLORS = {
 // =====================================================================
 // STATE
 // =====================================================================
-let lastQuotes = {};           // ticker → last fetched price (for flash)
-let lastResults = null;        // cached results from last successful fetch
-let sortKey = 'totalValue';
-let sortDir = 'desc';
+// Each portfolio keeps its own section, sort order and cached results
+PORTFOLIOS.forEach(p => {
+  p.root = document.getElementById('portfolio-template').content.firstElementChild.cloneNode(true);
+  p.el = name => p.root.querySelector(`[data-el="${name}"]`);
+  p.el('name').textContent = p.name;
+  p.lastQuotes = {};           // ticker → last fetched price (for flash)
+  p.lastResults = null;        // cached results from last fetch
+  p.sortKey = 'totalValue';
+  p.sortDir = 'desc';
+  document.getElementById('portfolios').appendChild(p.root);
+});
 let refreshTimer = null;
 let countdownTimer = null;
 let nextRefreshAt = null;
@@ -420,14 +455,17 @@ async function refresh() {
   refreshBtn.disabled = true;
   refreshBtn.textContent = '↻ Refreshing…';
 
-  const results = await Promise.all(POSITIONS.map(async p => {
+  // Fetch each ticker once, even if both portfolios hold it
+  const tickers = [...new Set(PORTFOLIOS.flatMap(p => p.positions.map(x => x.ticker)))];
+  const results = await Promise.all(tickers.map(async ticker => {
     try {
-      const q = await fetchQuote(p.ticker, key);
-      return { ...p, livePrice: q.price, dayChangePct: q.dayChangePct, error: null };
+      const q = await fetchQuote(ticker, key);
+      return { ticker, livePrice: q.price, dayChangePct: q.dayChangePct, error: null };
     } catch (e) {
-      return { ...p, livePrice: null, dayChangePct: null, error: e.message };
+      return { ticker, livePrice: null, dayChangePct: null, error: e.message };
     }
   }));
+  const byTicker = Object.fromEntries(results.map(r => [r.ticker, r]));
 
   // Auth error → show settings
   if (results.every(r => r.error === 'AUTH')) {
@@ -446,8 +484,10 @@ async function refresh() {
     consecutiveRateLimits = 0;
   }
 
-  lastResults = results;
-  render(results);
+  PORTFOLIOS.forEach(p => {
+    p.lastResults = p.positions.map(x => ({ ...x, ...byTicker[x.ticker] }));
+    render(p, p.lastResults);
+  });
   document.getElementById('last-updated').textContent = `Last update: ${new Date().toLocaleTimeString()}`;
 
   refreshBtn.disabled = false;
@@ -486,7 +526,7 @@ function updateCountdown() {
 // =====================================================================
 // RENDER
 // =====================================================================
-function render(rows) {
+function render(p, rows) {
   // Compute derived fields
   const enriched = rows.map(r => {
     const livePx = r.livePrice ?? r.tradePrice;
@@ -499,22 +539,22 @@ function render(rows) {
 
   // Sort
   enriched.sort((a, b) => {
-    let av = a[sortKey], bv = b[sortKey];
-    if (typeof av === 'string') return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    let av = a[p.sortKey], bv = b[p.sortKey];
+    if (typeof av === 'string') return p.sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
     av = av ?? -Infinity; bv = bv ?? -Infinity;
-    return sortDir === 'asc' ? av - bv : bv - av;
+    return p.sortDir === 'asc' ? av - bv : bv - av;
   });
 
   // Render table
-  const tbody = document.getElementById('rows');
+  const tbody = p.el('rows');
   tbody.innerHTML = '';
   enriched.forEach(r => {
-    const prevPx = lastQuotes[r.ticker];
+    const prevPx = p.lastQuotes[r.ticker];
     let flashClass = '';
     if (r.livePrice != null && prevPx != null && r.livePrice !== prevPx) {
       flashClass = r.livePrice > prevPx ? 'flash-up' : 'flash-down';
     }
-    if (r.livePrice != null) lastQuotes[r.ticker] = r.livePrice;
+    if (r.livePrice != null) p.lastQuotes[r.ticker] = r.livePrice;
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -555,23 +595,23 @@ function render(rows) {
   tbody.appendChild(totalTr);
 
   // Update summary stats
-  document.getElementById('total-value').textContent = fmtMoney(totals.value);
-  document.getElementById('total-cost').textContent = fmtMoney(totals.cost);
-  const plEl = document.getElementById('total-pl');
+  p.el('total-value').textContent = fmtMoney(totals.value);
+  p.el('total-cost').textContent = fmtMoney(totals.cost);
+  const plEl = p.el('total-pl');
   plEl.textContent = (totalPl >= 0 ? '+' : '−') + fmtMoney(Math.abs(totalPl));
   plEl.classList.remove('pos','neg'); plEl.classList.add(totalPl >= 0 ? 'pos' : 'neg');
-  const plPctEl = document.getElementById('total-pl-pct');
+  const plPctEl = p.el('total-pl-pct');
   plPctEl.textContent = (totalPlPct >= 0 ? '+' : '') + totalPlPct.toFixed(2) + '%';
   plPctEl.classList.remove('pos','neg'); plPctEl.classList.add(totalPlPct >= 0 ? 'pos' : 'neg');
 
   // Update sort indicator
-  document.querySelectorAll('th').forEach(th => {
+  p.root.querySelectorAll('th').forEach(th => {
     th.classList.remove('sorted-asc','sorted-desc');
-    if (th.dataset.sort === sortKey) th.classList.add(sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+    if (th.dataset.sort === p.sortKey) th.classList.add(p.sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc');
   });
 
   // Update charts
-  renderCharts(enriched);
+  renderCharts(p, enriched);
 }
 
 function fmtMoney(n) {
@@ -599,7 +639,7 @@ function arcPath(cx, cy, r, startAngle, endAngle, innerR) {
   return `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} L ${isx} ${isy} A ${innerR} ${innerR} 0 ${large} 0 ${iex} ${iey} Z`;
 }
 
-function renderDonut(rows) {
+function renderDonut(p, rows) {
   const total = rows.reduce((a, r) => a + r.totalValue, 0);
   if (total <= 0) return;
   const sorted = [...rows].sort((a, b) => b.totalValue - a.totalValue);
@@ -620,9 +660,9 @@ function renderDonut(rows) {
   });
   html += `<text x="100" y="93" text-anchor="middle" class="donut-center-label">Portfolio</text>`;
   html += `<text x="100" y="111" text-anchor="middle" class="donut-center" font-size="15">${fmtMoney(total)}</text>`;
-  document.getElementById('donut-chart').innerHTML = html;
+  p.el('donut-chart').innerHTML = html;
 
-  document.getElementById('donut-legend').innerHTML = legendItems.map(it =>
+  p.el('donut-legend').innerHTML = legendItems.map(it =>
     `<div class="legend-item">
       <span class="legend-swatch" style="background:${it.color}"></span>
       <span class="legend-ticker">${it.ticker}</span>
@@ -631,10 +671,10 @@ function renderDonut(rows) {
   ).join('');
 }
 
-function renderPLBars(rows) {
+function renderPLBars(p, rows) {
   const sorted = [...rows].sort((a, b) => b.pl - a.pl);
   const maxAbs = Math.max(...sorted.map(r => Math.abs(r.pl)), 1);
-  document.getElementById('pl-bars').innerHTML = sorted.map(r => {
+  p.el('pl-bars').innerHTML = sorted.map(r => {
     const widthPct = (Math.abs(r.pl) / maxAbs) * 50;
     const isPos = r.pl >= 0;
     const left = isPos ? '50%' : `${50 - widthPct}%`;
@@ -652,7 +692,7 @@ function renderPLBars(rows) {
   }).join('');
 }
 
-function renderSectorBar(rows) {
+function renderSectorBar(p, rows) {
   const total = rows.reduce((a, r) => a + r.totalValue, 0);
   if (total <= 0) return;
   const bySector = {};
@@ -663,13 +703,13 @@ function renderSectorBar(rows) {
     bySector[s].tickers.push(r.ticker);
   });
   const sorted = Object.entries(bySector).sort((a, b) => b[1].value - a[1].value);
-  document.getElementById('sector-bar').innerHTML = sorted.map(([sector, data]) => {
+  p.el('sector-bar').innerHTML = sorted.map(([sector, data]) => {
     const pct = (data.value / total) * 100;
     const color = SECTOR_COLORS[sector] || '#888';
     const label = pct > 5 ? `${pct.toFixed(0)}%` : '';
     return `<div class="sector-segment" style="width: ${pct}%; background: ${color};" title="${sector}: ${fmtMoney(data.value)} (${pct.toFixed(1)}%) — ${data.tickers.join(', ')}">${label}</div>`;
   }).join('');
-  document.getElementById('sector-legend').innerHTML = sorted.map(([sector, data]) => {
+  p.el('sector-legend').innerHTML = sorted.map(([sector, data]) => {
     const pct = (data.value / total) * 100;
     const color = SECTOR_COLORS[sector] || '#888';
     return `<div class="legend-item">
@@ -680,10 +720,10 @@ function renderSectorBar(rows) {
   }).join('');
 }
 
-function renderCharts(rows) {
-  renderDonut(rows);
-  renderPLBars(rows);
-  renderSectorBar(rows);
+function renderCharts(p, rows) {
+  renderDonut(p, rows);
+  renderPLBars(p, rows);
+  renderSectorBar(p, rows);
 }
 
 // =====================================================================
@@ -708,15 +748,15 @@ function updateMarketBadge() {
   document.getElementById('market-status').textContent = status.label;
 }
 
-document.querySelectorAll('th[data-sort]').forEach(th => {
+PORTFOLIOS.forEach(p => p.root.querySelectorAll('th[data-sort]').forEach(th => {
   th.addEventListener('click', () => {
     const k = th.dataset.sort;
-    if (sortKey === k) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-    else { sortKey = k; sortDir = 'desc'; }
+    if (p.sortKey === k) p.sortDir = p.sortDir === 'asc' ? 'desc' : 'asc';
+    else { p.sortKey = k; p.sortDir = 'desc'; }
     // Re-render from cached data — do NOT re-fetch (that wastes API quota)
-    if (lastResults) render(lastResults);
+    if (p.lastResults) render(p, p.lastResults);
   });
-});
+}));
 
 document.getElementById('refresh-btn').addEventListener('click', refresh);
 document.getElementById('settings-btn').addEventListener('click', showSettings);
@@ -734,7 +774,7 @@ document.getElementById('api-key-input').addEventListener('keydown', e => {
 });
 
 // Render an initial table from cost-basis only so the page isn't blank
-render(POSITIONS.map(p => ({ ...p, livePrice: null, error: 'loading' })));
+PORTFOLIOS.forEach(p => render(p, p.positions.map(x => ({ ...x, livePrice: null, error: 'loading' }))));
 
 updateMarketBadge();
 setInterval(updateMarketBadge, 60000);
